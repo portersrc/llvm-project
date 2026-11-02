@@ -264,6 +264,7 @@ LLVM_ABI void initializeRABasicPass(PassRegistry &);
 LLVM_ABI void initializePseudoProbeInserterPass(PassRegistry &);
 LLVM_ABI void initializeRAGreedyLegacyPass(PassRegistry &);
 LLVM_ABI void initializeRegAllocBankAssignLegacyPass(PassRegistry &);
+LLVM_ABI void initializeRegAllocBankConflictAnalysisLegacyPass(PassRegistry &);
 LLVM_ABI void initializeReachingDefInfoWrapperPassPass(PassRegistry &);
 LLVM_ABI void initializeReassociateLegacyPassPass(PassRegistry &);
 LLVM_ABI void

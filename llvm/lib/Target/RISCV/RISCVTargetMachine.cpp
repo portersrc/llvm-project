@@ -459,6 +459,8 @@ bool RISCVPassConfig::addRegAssignAndRewriteOptimized() {
     addPass(createRegAllocBankAssignPass());
   addPass(createRVVRegAllocPass(true));
   addPass(createVirtRegRewriter(false));
+  if (isRISCVVRFBankRAEnabled())
+    addPass(createRegAllocBankConflictAnalysisPass());
   addPass(createRISCVInsertVSETVLIPass());
   if (TM->getOptLevel() != CodeGenOptLevel::None &&
       EnableRISCVDeadRegisterElimination)

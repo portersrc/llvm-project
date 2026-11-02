@@ -1,0 +1,65 @@
+# RUN: llc -mtriple=riscv64 -mattr=+v -riscv-enable-vrf-bank-ra \
+# RUN:   -run-pass=regalloc-bank-conflict-analysis -stats \
+# RUN:   -verify-machineinstrs %s -o /dev/null 2>&1 | FileCheck %s --check-prefix=STATS
+# RUN: llc -mtriple=riscv64 -mattr=+v -riscv-enable-vrf-bank-ra \
+# RUN:   -passes='print<regalloc-bank-conflicts>' -filetype=null \
+# RUN:   -verify-machineinstrs %s 2>&1 | FileCheck %s --check-prefix=PRINT
+# RUN: llc -mtriple=riscv64 -mattr=+v -riscv-enable-vrf-bank-ra \
+# RUN:   -debug-only=regalloc-bank-conflict-analysis -filetype=null \
+# RUN:   %S/bank-aware-ra.ll 2>&1 | FileCheck %s --check-prefix=PIPELINE
+#
+# STATS: 4 regalloc-bank-conflict-analysis - Number of register-file bank conflicts after register allocation
+#
+# PRINT: Register-file bank conflict count for one_read_conflict: 1
+# PRINT: Register-file bank conflict count for no_read_conflict: 0
+# PRINT: Register-file bank conflict count for excluded_operands: 0
+# PRINT: Register-file bank conflict count for three_read_conflicts: 3
+#
+# PIPELINE: Register-file bank conflicts in vadd_vv:
+# PIPELINE: total: 0
+# PIPELINE: Register-file bank conflicts in vmacc_vv:
+# PIPELINE: total: 0
+
+---
+name: one_read_conflict
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $v8, $v12
+    ; v8 and v12 are both in bank 0.
+    $v16 = PseudoVADD_VV_M1 $noreg, $v8, $v12, $noreg, 5, 0
+    PseudoRET implicit $v16
+...
+---
+name: no_read_conflict
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $v8, $v9
+    ; v8 and v9 are in banks 0 and 1 respectively.
+    $v16 = PseudoVADD_VV_M1 $noreg, $v8, $v9, $noreg, 5, 0
+    PseudoRET implicit $v16
+...
+---
+name: excluded_operands
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $v8, $v9, $v10
+    ; The tied accumulator does not conflict with either source.
+    $v8 = PseudoVMACC_VV_M1 $v8, $v9, $v10, $noreg, 5, 0
+    ; Repeated occurrences of one register do not form a pair.
+    $v12 = PseudoVADD_VV_M1 $noreg, $v8, $v8, $noreg, 5, 0
+    ; Copies are allowed to move values between banks.
+    $v16 = COPY $v8
+    PseudoRET
+...
+---
+name: three_read_conflicts
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $v8, $v12, $v16
+    ; All three reads are in bank 0, giving three conflicting pairs.
+    PseudoRET implicit $v8, implicit $v12, implicit $v16
+...

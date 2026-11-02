@@ -200,6 +200,7 @@ add_llvm_component_library(LLVMCodeGen
   RegAllocEvictionAdvisor.cpp
   RegAllocFast.cpp
   RegAllocBankAssign.cpp
+  RegAllocBankConflictAnalysis.cpp
   RegAllocGreedy.cpp
   RegAllocPBQP.cpp
   RegAllocPriorityAdvisor.cpp

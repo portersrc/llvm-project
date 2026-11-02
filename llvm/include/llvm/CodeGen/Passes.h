@@ -254,6 +254,10 @@ LLVM_ABI FunctionPass *createGreedyRegisterAllocator(RegAllocFilterFunc F);
 LLVM_ABI FunctionPass *createRegAllocBankAssignPass();
 LLVM_ABI extern char &RegAllocBankAssignID;
 
+/// Count same-bank pairs among simultaneous physical-register reads/writes.
+LLVM_ABI FunctionPass *createRegAllocBankConflictAnalysisPass();
+LLVM_ABI extern char &RegAllocBankConflictAnalysisID;
+
 /// PBQPRegisterAllocation Pass - This pass implements the Partitioned Boolean
 /// Quadratic Prograaming (PBQP) based register allocator.
 ///
